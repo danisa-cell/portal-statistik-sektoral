@@ -1,0 +1,254 @@
+:root {
+  --bps-blue: #0093DD;
+  --bps-blue-dark: #006BA6;
+  --bps-blue-pastel: #56B4E9;
+  --bps-blue-soft: #DCEFFB;
+  --bps-green: #6EB43F;
+  --bps-green-soft: #E1F2D6;
+  --bps-orange: #F28C28;
+  --bps-orange-soft: #FDE9D4;
+  --bps-bg: #EBF1F6;
+  --bps-text: #1E293B;
+  --bps-heading: #0C324E;
+}
+
+/* Font Public Sans di seluruh halaman */
+body, h1, h2, h3, h4, h5, h6,
+.menu-link, .menu-header-text, .btn, .table, .card, .form-control, .badge {
+  font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+body, .layout-wrapper, .content-wrapper {
+  background-color: var(--bps-bg) !important;
+  color: var(--bps-text);
+}
+
+/* =========================================
+   SIDEBAR GELAP-PASTEL ALA JAWARATECH + BPS
+   ========================================= */
+#layout-menu.bps-sidebar-dark {
+  width: 265px !important;
+  min-width: 265px !important;
+  background: linear-gradient(165deg, #2C4157 0%, #1B2E43 52%, #193847 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 4px 0 24px rgba(15, 32, 52, 0.18) !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.bps-sidebar-dark .app-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bps-sidebar-dark .menu-inner {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+.bps-sidebar-dark .menu-header-text {
+  color: rgba(214, 232, 246, 0.55) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.9px;
+  font-weight: 600 !important;
+}
+
+/* Kotak menu ala Jawaratech (menu-box) */
+.bps-sidebar-dark .menu-item .menu-link {
+  margin: 4px 12px !important;
+  padding: 9px 12px !important;
+  border-radius: 9px !important;
+  background: rgba(110, 168, 212, 0.14) !important;
+  border: 1.5px solid rgba(196, 224, 245, 0.22) !important;
+  color: #EAF4FC !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: all 0.25s ease !important;
+}
+
+.bps-sidebar-dark .menu-item .menu-link i.menu-icon {
+  color: #B8DEF8 !important;
+  font-size: 1.2rem !important;
+  margin-right: 0.55rem !important;
+}
+
+.bps-sidebar-dark .menu-item .menu-link:hover {
+  background: rgba(0, 147, 221, 0.32) !important;
+  border-color: rgba(86, 180, 233, 0.75) !important;
+  color: #FFFFFF !important;
+}
+
+.bps-sidebar-dark .menu-item.active > .menu-link,
+.bps-sidebar-dark .menu-item.open > .menu-link {
+  background: rgba(0, 147, 221, 0.38) !important;
+  border-color: #56B4E9 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(0, 147, 221, 0.22) !important;
+}
+
+.bps-sidebar-dark .menu-item.active::before {
+  display: none !important;
+}
+
+/* Sub-menu dropdown kotak transparan */
+.bps-sidebar-dark .menu-sub {
+  margin: 4px 12px 6px 12px !important;
+  padding: 6px !important;
+  background: rgba(19, 36, 54, 0.55) !important;
+  border: 1.5px solid rgba(196, 224, 245, 0.2) !important;
+  border-radius: 9px !important;
+}
+
+.bps-sidebar-dark .menu-sub .menu-item .menu-link {
+  margin: 2px 0 !important;
+  padding: 7px 10px 7px 14px !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 12.5px !important;
+  color: rgba(234, 244, 252, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 6px !important;
+}
+
+.bps-sidebar-dark .menu-sub .menu-item:last-child .menu-link {
+  border-bottom: none !important;
+}
+
+.bps-sidebar-dark .menu-sub .menu-item .menu-link:hover,
+.bps-sidebar-dark .menu-sub .menu-item.active .menu-link {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #7DD3FC !important;
+  padding-left: 18px !important;
+}
+
+.bps-sidebar-dark .menu-sub .menu-item .menu-link::before {
+  display: none !important;
+}
+
+/* Footer Status Akun ala Jawaratech */
+.sb-bps-footer {
+  padding: 14px;
+  background: rgba(13, 27, 42, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sb-status-label {
+  margin-bottom: 6px;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.sb-status-card {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(86, 180, 233, 0.45);
+  box-shadow: 0 0 14px rgba(0, 147, 221, 0.15);
+  border-radius: 12px;
+}
+
+.sb-status-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #0093DD, #6EB43F);
+}
+
+.sb-status-name {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-status-active {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #86EFAC;
+}
+
+.sb-status-dot {
+  width: 9px;
+  height: 9px;
+  background: #4ADE80;
+  border-radius: 50%;
+  animation: sbPulse 2s infinite;
+}
+
+@keyframes sbPulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+/* =========================================
+   KONTEN UTAMA (BRIGHT & KONTRAS)
+   ========================================= */
+#layout-navbar {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid #D5E2EC !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 20px rgba(12, 50, 78, 0.06) !important;
+}
+
+/* Banner Beranda: Cerah Pastel (kontras dengan sidebar gelap) */
+.hero-bps {
+  background: linear-gradient(120deg, #E3F3FC 0%, #EAF6E4 55%, #FFF2E3 100%) !important;
+  border: 1px solid #D2E6F5 !important;
+  color: #0C324E !important;
+  box-shadow: 0 6px 20px rgba(0, 147, 221, 0.08) !important;
+}
+
+.hero-bps h3 {
+  color: #0C324E !important;
+}
+
+.hero-bps p {
+  color: #475569 !important;
+}
+
+.card {
+  border: 1px solid #DDE7F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 20px rgba(12, 50, 78, 0.06) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(0, 147, 221, 0.12) !important;
+}
+
+.stat-blue   { border-top: 4px solid #0093DD !important; }
+.stat-sky    { border-top: 4px solid #26A9E0 !important; }
+.stat-orange { border-top: 4px solid #F28C28 !important; }
+.stat-green  { border-top: 4px solid #6EB43F !important; }
+
+.btn-primary {
+  background-color: var(--bps-blue) !important;
+  border-color: var(--bps-blue) !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+}
+
+.badge-bps-disetujui { background-color: var(--bps-green-soft); color: #3B731A; font-weight: 700; }
+.badge-bps-revisi    { background-color: var(--bps-orange-soft); color: #B85D06; font-weight: 700; }
+.badge-bps-periksa   { background-color: var(--bps-blue-soft);   color: #006BA6; font-weight: 700; }
