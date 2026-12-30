@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -20,9 +21,21 @@ CREATE TABLE IF NOT EXISTS `ms_role` (
 SQL);
 
         DB::statement(<<<'SQL'
+INSERT INTO `ms_role` (`nama_role`, `deskripsi`, `created_at`, `updated_at`)
+VALUES
+  ('SUPERADMIN', 'Admin BPS / Pembina Data & akses penuh', NOW(), NOW()),
+  ('WALIDATA', 'Admin Diskominfo / Walidata & INDAH', NOW(), NOW()),
+  ('PRODUSEN_DATA', 'Admin OPD / input & revisi metadata', NOW(), NOW())
+ON DUPLICATE KEY UPDATE
+  `deskripsi` = VALUES(`deskripsi`),
+  `updated_at` = NOW()
+SQL);
+
+        DB::statement(<<<'SQL'
 CREATE TABLE IF NOT EXISTS `ms_pengguna` (
   `id_pengguna` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `id_role` int(10) UNSIGNED NOT NULL,
+  `id_opd` int(10) UNSIGNED DEFAULT NULL,
   `nip` varchar(18) NOT NULL,
   `nama` varchar(45) NOT NULL,
   `email` varchar(45) DEFAULT NULL,
@@ -41,6 +54,10 @@ CREATE TABLE IF NOT EXISTS `ms_pengguna` (
     ON DELETE NO ACTION ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
 SQL);
+
+        if (Schema::hasTable('ms_pengguna') && ! Schema::hasColumn('ms_pengguna', 'id_opd')) {
+            DB::statement('ALTER TABLE `ms_pengguna` ADD COLUMN `id_opd` int(10) UNSIGNED DEFAULT NULL AFTER `id_role`');
+        }
 
         DB::statement(<<<'SQL'
 CREATE TABLE IF NOT EXISTS `tr_log_audit` (

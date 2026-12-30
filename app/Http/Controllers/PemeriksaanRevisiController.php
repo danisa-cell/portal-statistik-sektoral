@@ -19,11 +19,11 @@ class PemeriksaanRevisiController extends Controller
         if (Schema::hasTable('ms_role') && ! empty($user->id_role)) {
             $role = DB::table('ms_role')->where('id_role', $user->id_role)->value('nama_role');
             if ($role) {
-                return strtoupper((string) $role);
+                return str_replace(' ', '_', strtoupper(trim((string) $role)));
             }
         }
 
-        return strtoupper((string) ($user->role ?? 'SUPERADMIN'));
+        return str_replace(' ', '_', strtoupper(trim((string) ($user->role ?? ''))));
     }
 
     private function canReview(Request $request): bool
@@ -103,6 +103,22 @@ class PemeriksaanRevisiController extends Controller
         ]);
     }
 
+    public function destroy(Request $request, int $id)
+    {
+        abort_unless($this->isBpsOrSuper($request), 403);
+
+        $row = DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->first();
+        abort_if(! $row, 404);
+
+        if (($row->status_verifikasi ?? $row->status ?? '') === 'disetujui') {
+            return back()->with('error', 'Data yang sudah di-ACC tidak boleh dihapus.');
+        }
+
+        DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->delete();
+
+        return back()->with('success', 'Pengajuan berhasil dihapus.');
+    }
+
     public function review(Request $request, int $id)
     {
         if (! $this->canReview($request)) {
@@ -128,7 +144,6 @@ class PemeriksaanRevisiController extends Controller
         $role = $this->currentRoleName($request);
         $keputusan = $data['keputusan'];
 
-        // Kominfo tidak boleh langsung ACC final tanpa lewat pengecekan BPS
         if ($keputusan === 'disetujui' && $role === 'ADMIN_KOMINFO') {
             $keputusan = 'diteruskan_bps';
         }

@@ -47,6 +47,16 @@
   .layout-page > .content-wrapper {
     padding-top: 78px !important;
   }
+
+  /* Beri jarak agar pencarian tidak kena tombol sidebar */
+  @media (min-width: 1200px) {
+    nav#layout-navbar.layout-navbar.navbar {
+      padding-left: 2.5rem !important;
+    }
+    .layout-navbar .navbar-nav-right {
+      padding-left: 0 !important;
+    }
+  }
 </style>
 
 <nav class="layout-navbar navbar navbar-expand-xl align-items-center" id="layout-navbar">
@@ -141,8 +151,8 @@
 
     const syncNavbarBounds = () => {
       const isDesktop = window.innerWidth >= 1200;
-      const menuWidth = (isDesktop && menu) ? menu.getBoundingClientRect().width : 0;
-      const navHeight = Math.round(nav.getBoundingClientRect().height || 70);
+      const menuWidth = (isDesktop && menu) ? menu.offsetWidth : 0;
+      const navHeight = nav.offsetHeight || 70;
 
       nav.style.setProperty('left', menuWidth + 'px', 'important');
       nav.style.setProperty('width', `calc(100% - ${menuWidth}px)`, 'important');

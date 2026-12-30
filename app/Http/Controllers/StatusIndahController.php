@@ -31,16 +31,23 @@ class StatusIndahController extends Controller
         return in_array($this->currentRoleName($request), ['SUPERADMIN', 'ADMIN_KOMINFO', 'ADMIN_BPS'], true);
     }
 
+    private function canOverrideAcc(Request $request): bool
+    {
+        return in_array($this->currentRoleName($request), ['SUPERADMIN', 'ADMIN_BPS'], true);
+    }
+
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
         $statusIndah = trim((string) $request->query('status_indah', ''));
 
         $rows = collect();
-        if (Schema::hasTable('tr_pengajuan_metadata')) {
-            $query = DB::table('tr_pengajuan_metadata as p');
+        $pengajuanAccOptions = collect();
 
+        if (Schema::hasTable('tr_pengajuan_metadata')) {
             $hasOpdJoin = Schema::hasTable('ms_instansi_opd') && Schema::hasColumn('tr_pengajuan_metadata', 'id_opd');
+
+            $query = DB::table('tr_pengajuan_metadata as p');
             if ($hasOpdJoin) {
                 $query->leftJoin('ms_instansi_opd as o', 'p.id_opd', '=', 'o.id_opd');
             }
@@ -76,20 +83,100 @@ class StatusIndahController extends Controller
             }
 
             $rows = $query->get();
+
+            $optQuery = DB::table('tr_pengajuan_metadata');
+            if (! $this->canOverrideAcc($request)) {
+                if (Schema::hasColumn('tr_pengajuan_metadata', 'status_verifikasi')) {
+                    $optQuery->where('status_verifikasi', 'disetujui');
+                } elseif (Schema::hasColumn('tr_pengajuan_metadata', 'status')) {
+                    $optQuery->where('status', 'disetujui');
+                }
+            }
+            if (Schema::hasColumn('tr_pengajuan_metadata', 'id_pengajuan')) {
+                $optQuery->orderByDesc('id_pengajuan');
+            }
+            $pengajuanAccOptions = $optQuery->get();
         }
 
         return view('metadata.status_indah', [
             'rows' => $rows,
+            'pengajuanAccOptions' => $pengajuanAccOptions,
             'q' => $q,
             'statusIndah' => $statusIndah,
             'canManageIndah' => $this->canManageIndah($request),
+            'canOverrideIndahAcc' => $this->canOverrideAcc($request),
         ]);
+    }
+
+    public function store(Request $request)
+    {
+        if (! $this->canManageIndah($request)) {
+            abort(403);
+        }
+
+        if (! Schema::hasTable('tr_pengajuan_metadata')) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Tabel pengajuan metadata belum tersedia.');
+        }
+
+        $data = $request->validate([
+            'id_pengajuan' => ['required', 'integer', 'exists:tr_pengajuan_metadata,id_pengajuan'],
+            'status_indah' => ['required', Rule::in(['belum_entry', 'proses_entry', 'selesai_entry', 'kendala'])],
+            'id_indah_referensi' => ['nullable', 'string', 'max:60'],
+            'catatan_indah' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $row = DB::table('tr_pengajuan_metadata')->where('id_pengajuan', (int) $data['id_pengajuan'])->first();
+        if (! $row) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Data pengajuan metadata tidak ditemukan.');
+        }
+
+        $statusVerifikasi = (string) ($row->status_verifikasi ?? $row->status ?? '');
+        if ($statusVerifikasi !== 'disetujui' && ! $this->canOverrideAcc($request)) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Pengajuan belum mendapat ACC BPS sehingga belum bisa dicatat ke Status Entry INDAH.');
+        }
+
+        $now = now();
+        $update = [];
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'status_indah')) {
+            $update['status_indah'] = $data['status_indah'];
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'id_indah_referensi')) {
+            $update['id_indah_referensi'] = trim((string) ($data['id_indah_referensi'] ?? '')) ?: null;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'catatan_indah')) {
+            $update['catatan_indah'] = trim((string) ($data['catatan_indah'] ?? '')) ?: null;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'tanggal_entry_indah')) {
+            $update['tanggal_entry_indah'] = $now;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'updated_at')) {
+            $update['updated_at'] = $now;
+        }
+
+        if (! empty($update)) {
+            DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $row->id_pengajuan)->update($update);
+        }
+
+        $suffix = ($statusVerifikasi !== 'disetujui' && $this->canOverrideAcc($request))
+            ? ' (override Superadmin/BPS sebelum ACC)'
+            : '';
+
+        return redirect()->route('metadata.indah.index')
+            ->with('success', "Catatan Status Entry INDAH untuk pengajuan #{$row->id_pengajuan} berhasil disimpan{$suffix}.");
     }
 
     public function update(Request $request, int $id)
     {
         if (! $this->canManageIndah($request)) {
             abort(403);
+        }
+
+        if (! Schema::hasTable('tr_pengajuan_metadata')) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Tabel pengajuan metadata belum tersedia.');
         }
 
         $row = DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->first();
@@ -99,7 +186,7 @@ class StatusIndahController extends Controller
         }
 
         $statusVerifikasi = (string) ($row->status_verifikasi ?? $row->status ?? '');
-        if ($statusVerifikasi !== 'disetujui') {
+        if ($statusVerifikasi !== 'disetujui' && ! $this->canOverrideAcc($request)) {
             return redirect()->route('metadata.indah.index')
                 ->with('error', 'Belum bisa update Status Entry INDAH karena pengajuan belum mendapat ACC BPS.');
         }
@@ -132,7 +219,53 @@ class StatusIndahController extends Controller
             DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->update($update);
         }
 
+        $suffix = ($statusVerifikasi !== 'disetujui' && $this->canOverrideAcc($request))
+            ? ' (override Superadmin/BPS sebelum ACC)'
+            : '';
+
         return redirect()->route('metadata.indah.index')
-            ->with('success', "Status Entry INDAH untuk pengajuan #{$id} berhasil diperbarui.");
+            ->with('success', "Status Entry INDAH untuk pengajuan #{$id} berhasil diperbarui{$suffix}.");
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        if (! $this->canManageIndah($request)) {
+            abort(403);
+        }
+
+        if (! Schema::hasTable('tr_pengajuan_metadata')) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Tabel pengajuan metadata belum tersedia.');
+        }
+
+        $row = DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->first();
+        if (! $row) {
+            return redirect()->route('metadata.indah.index')
+                ->with('error', 'Data pengajuan metadata tidak ditemukan.');
+        }
+
+        $update = [];
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'status_indah')) {
+            $update['status_indah'] = 'belum_entry';
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'id_indah_referensi')) {
+            $update['id_indah_referensi'] = null;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'catatan_indah')) {
+            $update['catatan_indah'] = null;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'tanggal_entry_indah')) {
+            $update['tanggal_entry_indah'] = null;
+        }
+        if (Schema::hasColumn('tr_pengajuan_metadata', 'updated_at')) {
+            $update['updated_at'] = now();
+        }
+
+        if (! empty($update)) {
+            DB::table('tr_pengajuan_metadata')->where('id_pengajuan', $id)->update($update);
+        }
+
+        return redirect()->route('metadata.indah.index')
+            ->with('deleted', "Catatan Entry INDAH untuk pengajuan #{$id} direset ke Belum Entry.");
     }
 }
